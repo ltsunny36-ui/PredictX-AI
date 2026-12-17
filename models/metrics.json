@@ -1,0 +1,31 @@
+{
+  "train_samples": 8000,
+  "test_samples": 2000,
+  "train_failures": 271,
+  "test_failures": 68,
+  "accuracy": 0.9815,
+  "precision": 0.7541,
+  "recall": 0.6765,
+  "f1_score": 0.7132,
+  "roc_auc": 0.9696,
+  "confusion_matrix": [
+    [
+      1917,
+      15
+    ],
+    [
+      22,
+      46
+    ]
+  ],
+  "feature_importance": {
+    "Torque [Nm]": 0.3056,
+    "Rotational speed [rpm]": 0.2988,
+    "Tool wear [min]": 0.2102,
+    "Air temperature [K]": 0.1001,
+    "Process temperature [K]": 0.067,
+    "Type_L": 0.0098,
+    "Type_M": 0.0056,
+    "Type_H": 0.0028
+  }
+}

@@ -1,91 +1,88 @@
-# Understanding the Visual Analytics in PredictX-AI
+# PredictX AI — Industrial Predictive Maintenance
 
-PredictX-AI uses interactive and static visualizations to help users understand machine operating conditions, identify unusual patterns, and interpret machine failure predictions.
+PredictX AI is an end-to-end machine learning web application built on the **UCI AI4I 2020 Predictive Maintenance Dataset**. It predicts whether an industrial machine is likely to experience a failure (`Machine failure`) from six operating conditions and presents predictions alongside interactive visual analytics in a **Streamlit** dashboard.
 
-## 1. Current Failure Probability
+---
 
-**Graph Type:** Horizontal Bar Chart
+## Project Architecture & Team Integration
 
-This chart displays the model's predicted probabilities for two possible outcomes:
+```text
+PredictX-AI/
+├── data/
+│   └── ai4i2020.csv              # UCI AI4I 2020 dataset (Member 1)
+├── src/
+│   ├── __init__.py               # Package initializer
+│   ├── data_prep.py              # Dataset loading, validation & stratified split (Member 1)
+│   ├── train.py                  # Pipeline training, evaluation & model persistence (Member 1/2)
+│   └── predict.py                # Model loading & single-row inference contract (Member 1/3)
+├── models/
+│   ├── model.joblib              # Trained scikit-learn Pipeline (OneHotEncoder + RandomForestClassifier)
+│   └── metrics.json              # Observed test-set evaluation metrics & feature importances
+├── analysis/
+│   ├── analysis.py               # Exploratory Data Analysis script (Member 2)
+│   ├── analysis_summary.md       # Generated EDA summary report
+│   └── charts/                   # Generated EDA PNG charts (01–05)
+├── assets/                       # Approved EDA charts displayed in the dashboard
+├── notebooks/
+│   └── PredictX_Model.ipynb      # Interactive model training & evaluation notebook
+├── app.py                        # Streamlit dashboard & live visual analytics (Member 3/4)
+├── requirements.txt              # Python package dependencies
+├── PROJECT_SPEC.md               # Architecture & contract specification
+└── README.md                     # Setup, execution, and visual analytics guide
+```
 
-- No Failure (0)
-- Machine Failure (1)
+---
 
-**How to interpret it:**
-- A longer bar indicates a higher predicted probability.
-- The two probabilities sum to 100% when the model returns normalized probabilities for both classes.
-- A higher machine failure probability indicates greater predicted risk according to the trained model.
+## Quick Start (Step by Step)
 
-## 2. Current Inputs vs. Normal Reference
+1. **Create and activate a virtual environment, then install dependencies:**
+   ```powershell
+   python -m venv .venv
+   .\.venv\Scripts\Activate.ps1
+   pip install -r requirements.txt
+   ```
 
-**Graph Type:** Diverging Bar Chart
+2. **Run Exploratory Data Analysis (optional — regenerates `analysis/charts/` & `analysis/analysis_summary.md`):**
+   ```powershell
+   python analysis/analysis.py
+   ```
 
-This chart compares the user's current machine operating parameters with the average values of non-failing machines in the training dataset.
+3. **Train and evaluate the Random Forest model (generates `models/model.joblib` & `models/metrics.json`):**
+   ```powershell
+   python src/train.py
+   ```
 
-**How to interpret it:**
-- The 0% reference line represents the average value for non-failing machines.
-- Positive values indicate measurements above the reference average.
-- Negative values indicate measurements below the reference average.
-- Larger differences indicate greater deviation from the reference.
+4. **Launch the Streamlit dashboard:**
+   ```powershell
+   streamlit run app.py
+   ```
 
-A deviation does not automatically indicate machine failure.
+---
 
-## 3. Failure Distribution and Failure Rate by Type
+## Understanding the Visual Analytics in PredictX AI
 
-**Graph Type:** Vertical Bar Charts
+PredictX AI uses interactive and static visualizations to help users understand machine operating conditions, identify unusual patterns, and interpret machine failure predictions.
 
-These visualizations summarize failure patterns across the dataset.
+### 1. Current Failure Probability
+**Graph Type:** Horizontal Bar Chart  
+Displays the model's predicted probabilities for `No Failure (0)` and `Machine Failure (1)` summing to 100%.
 
-**How to interpret them:**
-- Taller bars represent higher counts or percentages.
-- Failure distribution compares healthy and failed machine records.
-- Failure rate by type compares failure patterns among machine types L, M, and H.
+### 2. Current Inputs vs. Normal Reference
+**Graph Type:** Diverging Bar Chart  
+Compares the user's current operating parameters against the average values of non-failing machines in the dataset (`0%` = normal reference average).
 
-These charts provide an overview of historical dataset patterns.
+### 3. Failure Distribution and Failure Rate by Type
+**Graph Type:** Vertical Bar Charts  
+Summarizes healthy vs. failed machine counts and failure rates across machine quality types `L`, `M`, and `H`.
 
-## 4. Feature Histograms
+### 4. Feature Histograms
+**Graph Type:** Histograms with Live Input Marker  
+Shows historical sensor distributions with a red dashed line indicating the user's current input.
 
-**Graph Type:** Histograms
+### 5. Healthy vs. Failed Boxplots
+**Graph Type:** Boxplots with Live Input Marker  
+Compares operating parameter distributions between healthy (`0`) and failed (`1`) machines alongside the current user input.
 
-Histograms show the distribution of numerical machine operating parameters, such as temperature, rotational speed, torque, and tool wear.
-
-**How to interpret them:**
-- Taller bars represent ranges containing more observations.
-- Shorter bars represent less frequent ranges.
-- The red dashed line indicates the user's current input.
-- Inputs in less populated regions may be unusual compared with historical observations.
-
-## 5. Healthy vs. Failed Boxplots
-
-**Graph Type:** Boxplots
-
-These charts compare numerical operating parameters between healthy and failed machine records.
-
-**How to interpret them:**
-- The box represents the middle 50% of observations.
-- The central line represents the median.
-- Whiskers represent the range defined by the plotting configuration.
-- Individual points may represent outliers.
-- The user's input can be compared with the distributions of both groups.
-
-## 6. Correlation Heatmap
-
-**Graph Type:** Correlation Heatmap
-
-The heatmap displays relationships between numerical variables in the dataset.
-
-**How to interpret it:**
-- Positive correlation means two variables tend to increase together.
-- Negative correlation means one variable tends to decrease as the other increases.
-- Correlation near zero indicates a weak linear relationship.
-- The failure variable can be examined to understand which numerical features are associated with failure records.
-
-Correlation does not establish causation.
-
-## Conclusion
-
-The visual analytics module makes PredictX-AI easier to understand by combining historical dataset analysis with dynamic machine learning predictions.
-
-Together, these visualizations help users examine operating conditions, understand predicted failure probabilities, and interpret potential maintenance risks.
-
-The system is designed as a predictive maintenance support tool, helping users make more informed maintenance decisions.
+### 6. Correlation Heatmap
+**Graph Type:** Correlation Heatmap  
+Displays Pearson correlations between numeric sensor features and `Machine failure`.
